@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Credit Risk Analytics & Portfolio Assessment — Executive Portfolio & Scorecard Dashboard">
+<title>Credit Risk Analytics &amp; Portfolio Assessment — Executive Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-canvas:#090E1A;
+    --bg-surface:#111827;
+    --bg-elevated:#182235;
+    --border-subtle:#24314B;
+    --text-primary:#F3F6FB;
+    --text-muted:#94A3B8;
+    --risk-low:#10B981;
+    --risk-med:#F59E0B;
+    --risk-high:#EF4444;
+    --brand-blue:#3B82F6;
+    --brand-gold:#D4A853;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:radial-gradient(circle at top right, #131E36 0%, var(--bg-canvas) 55%);
+    color:var(--text-primary);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+
+  header{
+    padding:24px 36px;
+    border-bottom:1px solid var(--border-subtle);
+    background:rgba(17,24,39,0.72);
+    backdrop-filter:blur(8px);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .brand-block{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .brand-mark{
+    width:38px;
+    height:38px;
+    border-radius:9px;
+    background:linear-gradient(135deg, var(--brand-blue), var(--brand-gold));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    color:#090E1A;
+    letter-spacing:0.03em;
+  }
+  header .title{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:0.01em;
+  }
+  header .title span{color:var(--brand-gold);}
+  header .subtitle{
+    font-size:12px;
+    color:var(--text-muted);
+    margin-top:2px;
+  }
+  header .meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--text-muted);
+    background:var(--bg-elevated);
+    border:1px solid var(--border-subtle);
+    padding:7px 12px;
+    border-radius:6px;
+    letter-spacing:0.04em;
+  }
+
+  main{padding:28px 36px 56px; max-width:1320px; margin:0 auto;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--brand-gold);
+    margin:26px 0 10px;
+  }
+  .eyebrow:first-child{margin-top:0;}
+
+  .top-strip{
+    display:grid;
+    grid-template-columns:290px 1fr;
+    gap:18px;
+    margin-bottom:22px;
+  }
+  .gauge-card{
+    background:var(--bg-surface);
+    border:1px solid var(--border-subtle);
+    border-radius:12px;
+    padding:20px 20px 16px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .gauge-card .gauge-value{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:34px;
+    margin-top:-56px;
+  }
+  .gauge-card .gauge-value sup{font-size:16px; color:var(--text-muted); font-weight:500;}
+  .gauge-card .gauge-label{
+    font-size:12px;
+    color:var(--text-muted);
+    margin-top:4px;
+    text-align:center;
+    line-height:1.4;
+  }
+
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+  }
+  .kpi{
+    background:var(--bg-surface);
+    border:1px solid var(--border-subtle);
+    border-radius:12px;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .kpi .kpi-label{font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.07em;}
+  .kpi .kpi-value{font-family:'IBM Plex Mono',monospace; font-size:24px; font-weight:600; color:var(--text-primary);}
+  .kpi .kpi-sub{font-size:12px; color:var(--text-muted); line-height:1.35;}
+
+  .row{display:grid; gap:18px; margin-bottom:18px;}
+  .row.cols-2{grid-template-columns:1fr 1fr;}
+  .panel{
+    background:var(--bg-surface);
+    border:1px solid var(--border-subtle);
+    border-radius:12px;
+    padding:20px 22px 16px;
+  }
+  .panel h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    margin:0 0 3px;
+    font-weight:600;
+  }
+  .panel .sub{font-size:12px; color:var(--text-muted); margin:0 0 14px;}
+  .chart-wrap{position:relative; height:235px;}
+  .chart-wrap.tall{height:285px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{
+    text-align:left;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    padding:9px 10px;
+    border-bottom:1px solid var(--border-subtle);
+  }
+  td{
+    padding:9px 10px;
+    border-bottom:1px solid var(--border-subtle);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+  }
+  tr:last-child td{border-bottom:none;}
+  .risk-pill{
+    display:inline-block;
+    padding:2px 9px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:600;
+  }
+  .risk-pill.high{background:rgba(239,68,68,0.16); color:var(--risk-high);}
+  .risk-pill.med{background:rgba(245,158,11,0.16); color:var(--risk-med);}
+  .risk-pill.low{background:rgba(16,185,129,0.16); color:var(--risk-low);}
+
+  .cdn-warning{
+    display:none;
+    padding:12px 14px;
+    border:1px solid rgba(245,158,11,0.4);
+    background:rgba(245,158,11,0.1);
+    color:var(--risk-med);
+    border-radius:8px;
+    font-size:12.5px;
+    margin-bottom:18px;
+  }
+
+  footer{
+    border-top:1px solid var(--border-subtle);
+    padding:20px 36px 32px;
+    font-size:12px;
+    color:var(--text-muted);
+    max-width:1320px;
+    margin:0 auto;
+    line-height:1.5;
+  }
+
+  @media (max-width:960px){
+    header, main, footer{padding-left:18px; padding-right:18px;}
+    .top-strip{grid-template-columns:1fr;}
+    .kpi-grid{grid-template-columns:1fr 1fr;}
+    .row.cols-2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-block">
+    <div class="brand-mark">CR</div>
+    <div>
+      <div class="title">Credit Risk Analytics &amp; <span>Portfolio Assessment</span></div>
+      <div class="subtitle">Portfolio Risk Segmentation · Interpretable Base-600 Scorecard · XGBoost + TreeSHAP Benchmark</div>
+    </div>
+  </div>
+  <div class="meta">N = 149,390 CLEANED · TEST = 37,348 · BASE 600 / PDO 20</div>
+</header>
+
+<main>
+  <div id="cdnWarning" class="cdn-warning">
+    Chart.js CDN could not be loaded (offline environment). Summary KPIs, portfolio gauge, and risk segment table remain visible.
+  </div>
+
+  <p class="eyebrow">Executive Portfolio Snapshot</p>
+  <div class="top-strip">
+    <div class="gauge-card">
+      <canvas id="gauge" width="240" height="150"></canvas>
+      <div class="gauge-value mono">6.70<sup>%</sup></div>
+      <div class="gauge-label">Portfolio default rate<br>(10,009 of 149,390 applicants)</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Cleaned Population</div>
+        <div class="kpi-value">149,390</div>
+        <div class="kpi-sub">610 invalid/duplicate rows removed from 150,000 raw</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Scorecard AUC-ROC</div>
+        <div class="kpi-value">0.8584</div>
+        <div class="kpi-sub">WOE Logistic · Gini 0.7169 · KS 0.5651</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">XGBoost AUC-ROC</div>
+        <div class="kpi-value">0.8681</div>
+        <div class="kpi-sub">Challenger · Gini 0.7362 · KS 0.5888</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Top Decile Lift</div>
+        <div class="kpi-value">5.50×</div>
+        <div class="kpi-sub">36.84% default rate in Decile 1 (captures 55.0% of defaults)</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="eyebrow">Demographic &amp; Income Risk Segmentation</p>
+  <div class="row cols-2">
+    <div class="panel">
+      <h3>Default rate by age bracket</h3>
+      <p class="sub">Younger cohorts (18–29) default 5.1× more frequently than seniors (70+)</p>
+      <div class="chart-wrap"><canvas id="ageChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <h3>Default rate by monthly income quintile</h3>
+      <p class="sub">Q1 (lowest 20% income) defaults at 9.52% vs. 4.63% in Q5</p>
+      <div class="chart-wrap"><canvas id="incomeChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="panel">
+      <h3>Highest-risk cohorts (age bracket × revolving utilization, n &ge; 500)</h3>
+      <p class="sub">Ranked via SQL CTE + RANK() window function in sql/03_highest_risk_segments_ranked.sql</p>
+      <table>
+        <thead>
+          <tr><th>Rank</th><th>Age bracket</th><th>Utilization bucket</th><th>Applicants</th><th>Defaults</th><th>Default rate</th></tr>
+        </thead>
+        <tbody id="segmentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="eyebrow">Behavioral Risk Drivers &amp; Explainability</p>
+  <div class="row cols-2">
+    <div class="panel">
+      <h3>Default rate by prior delinquency history</h3>
+      <p class="sub">Applicants with 3+ prior late events default at 45.05% (6.72× portfolio average)</p>
+      <div class="chart-wrap"><canvas id="delinqChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <h3>XGBoost feature importance (mean |SHAP value|)</h3>
+      <p class="sub">Computed via TreeSHAP across 5,000 held-out test applicants</p>
+      <div class="chart-wrap tall"><canvas id="shapChart"></canvas></div>
+    </div>
+  </div>
+
+  <p class="eyebrow">Scorecard Calibration &amp; Model Benchmark (Held-Out Test Set, n = 37,348)</p>
+  <div class="row cols-2">
+    <div class="panel">
+      <h3>Test-set default rate by scorecard decile (Base 600, PDO 20)</h3>
+      <p class="sub">Decile 1 = lowest scores (410.8–538.9, highest risk); Decile 10 = highest scores (618.6–636.1)</p>
+      <div class="chart-wrap"><canvas id="decileChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <h3>Interpretable scorecard vs. XGBoost benchmark</h3>
+      <p class="sub">Out-of-sample discrimination metrics across the 25% stratified test split</p>
+      <div class="chart-wrap"><canvas id="modelChart"></canvas></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <strong>Credit Risk Analytics &amp; Portfolio Assessment</strong> — Generated metrics and segment statistics are produced by the
+  <span class="mono">src/</span> pipeline and <span class="mono">sql/</span> analytical queries on the public
+  "Give Me Some Credit" dataset (150,000 raw / 149,390 cleaned applicants). All dashboard values are statically embedded from verified pipeline outputs.
+</footer>
+
+<script>
+const palette = {
+  low: '#10B981',
+  med: '#F59E0B',
+  high: '#EF4444',
+  blue: '#3B82F6',
+  gold: '#D4A853',
+  grid: '#24314B',
+  text: '#94A3B8',
+};
+
+function riskColor(pct, thresholds=[7, 15]) {
+  if (pct < thresholds[0]) return palette.low;
+  if (pct < thresholds[1]) return palette.med;
+  return palette.high;
+}
+
+/* Custom Canvas Portfolio Gauge */
+(function drawGauge(){
+  const canvas = document.getElementById('gauge');
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width/2, cy = canvas.height - 6, r = 95;
+  const value = 6.70, max = 20;
+
+  function band(startPct, endPct, color){
+    const a0 = Math.PI + (startPct/max)*Math.PI;
+    const a1 = Math.PI + (endPct/max)*Math.PI;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, a0, a1);
+    ctx.lineWidth = 18;
+    ctx.strokeStyle = color;
+    ctx.lineCap = 'butt';
+    ctx.stroke();
+  }
+  band(0, 5, palette.low);
+  band(5, 10, palette.med);
+  band(10, 20, palette.high);
+
+  const angle = Math.PI + (value/max)*Math.PI;
+  const nx = cx + Math.cos(angle)*(r-26);
+  const ny = cy + Math.sin(angle)*(r-26);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(nx, ny);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#F3F6FB';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI*2);
+  ctx.fillStyle = '#F3F6FB';
+  ctx.fill();
+
+  ctx.fillStyle = palette.text;
+  ctx.font = '10px IBM Plex Mono, monospace';
+  ctx.fillText('0%', cx - r - 6, cy + 14);
+  ctx.fillText('20%', cx + r - 14, cy + 14);
+})();
+
+/* Segment Risk Table */
+const segments = [
+  {age:'30-39', util:'high (>=0.7)', n:6834, d:1580, rate:23.12},
+  {age:'40-49', util:'high (>=0.7)', n:8026, d:1765, rate:21.99},
+  {age:'18-29', util:'high (>=0.7)', n:3397, d:716, rate:21.08},
+  {age:'50-59', util:'high (>=0.7)', n:6329, d:1221, rate:19.29},
+  {age:'60-69', util:'high (>=0.7)', n:3591, d:505, rate:14.06},
+  {age:'70+',   util:'high (>=0.7)', n:1470, d:150, rate:10.20},
+];
+const tbody = document.getElementById('segmentTableBody');
+segments.forEach((s, i) => {
+  const cls = s.rate >= 15 ? 'high' : (s.rate >= 7 ? 'med' : 'low');
+  tbody.innerHTML += `<tr>
+    <td>${i+1}</td><td>${s.age}</td><td>${s.util}</td>
+    <td>${s.n.toLocaleString()}</td><td>${s.d.toLocaleString()}</td>
+    <td><span class="risk-pill ${cls}">${s.rate.toFixed(2)}%</span></td>
+  </tr>`;
+});
+
+if (typeof Chart === 'undefined') {
+  document.getElementById('cdnWarning').style.display = 'block';
+} else {
+  Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+  Chart.defaults.color = palette.text;
+  Chart.defaults.borderColor = palette.grid;
+
+  const ageData = [
+    {b:'18-29', v:11.92}, {b:'30-39', v:10.08}, {b:'40-49', v:8.38},
+    {b:'50-59', v:6.45}, {b:'60-69', v:3.64}, {b:'70+', v:2.34},
+  ];
+  new Chart(document.getElementById('ageChart'), {
+    type:'bar',
+    data:{
+      labels: ageData.map(d=>d.b),
+      datasets:[{ data: ageData.map(d=>d.v), backgroundColor: ageData.map(d=>riskColor(d.v)), borderRadius:5, maxBarThickness:36 }]
+    },
+    options:{
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>c.parsed.y+'% default rate'}}},
+      scales:{ y:{ grid:{color:palette.grid}, ticks:{callback:v=>v+'%'} }, x:{ grid:{display:false} } }
+    }
+  });
+
+  const incomeData = [
+    {b:'Q1 (lowest)', v:9.52}, {b:'Q2', v:7.28}, {b:'Q3', v:6.23}, {b:'Q4', v:5.85}, {b:'Q5 (highest)', v:4.63},
+  ];
+  new Chart(document.getElementById('incomeChart'), {
+    type:'bar',
+    data:{
+      labels: incomeData.map(d=>d.b),
+      datasets:[{ data: incomeData.map(d=>d.v), backgroundColor: incomeData.map(d=>riskColor(d.v)), borderRadius:5, maxBarThickness:36 }]
+    },
+    options:{
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>c.parsed.y+'% default rate'}}},
+      scales:{ y:{ grid:{color:palette.grid}, ticks:{callback:v=>v+'%'} }, x:{ grid:{display:false} } }
+    }
+  });
+
+  const delinq = [
+    {b:'No prior delinquency', v:2.74}, {b:'1-2 late events', v:15.26}, {b:'3+ late events', v:45.05},
+  ];
+  new Chart(document.getElementById('delinqChart'), {
+    type:'bar',
+    data:{
+      labels: delinq.map(d=>d.b),
+      datasets:[{ data: delinq.map(d=>d.v), backgroundColor: delinq.map(d=>riskColor(d.v, [7,30])), borderRadius:5, maxBarThickness:44 }]
+    },
+    options:{
+      indexAxis:'y',
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>c.parsed.x+'% default rate'}}},
+      scales:{ x:{ grid:{color:palette.grid}, ticks:{callback:v=>v+'%'} }, y:{ grid:{display:false} } }
+    }
+  });
+
+  const shap = [
+    {f:'revolving_utilization', v:0.859},
+    {f:'late_30_59_count', v:0.370},
+    {f:'late_90_plus_count', v:0.317},
+    {f:'age', v:0.242},
+    {f:'late_60_89_count', v:0.180},
+    {f:'open_credit_lines', v:0.174},
+    {f:'debt_ratio', v:0.123},
+    {f:'real_estate_loans', v:0.099},
+    {f:'monthly_income', v:0.091},
+    {f:'dependents', v:0.019},
+  ];
+  new Chart(document.getElementById('shapChart'), {
+    type:'bar',
+    data:{
+      labels: shap.map(d=>d.f),
+      datasets:[{ data: shap.map(d=>d.v), backgroundColor: palette.blue, borderRadius:4, maxBarThickness:18 }]
+    },
+    options:{
+      indexAxis:'y',
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>'mean |SHAP| = '+c.parsed.x}}},
+      scales:{ x:{ grid:{color:palette.grid} }, y:{ grid:{display:false} } }
+    }
+  });
+
+  const deciles = [
+    {d:'D1', v:36.84}, {d:'D2', v:11.49}, {d:'D3', v:6.10}, {d:'D4', v:4.50}, {d:'D5', v:2.95},
+    {d:'D6', v:1.77}, {d:'D7', v:0.94}, {d:'D8', v:1.04}, {d:'D9', v:0.72}, {d:'D10', v:0.64},
+  ];
+  new Chart(document.getElementById('decileChart'), {
+    type:'bar',
+    data:{
+      labels: deciles.map(x=>x.d),
+      datasets:[{ data: deciles.map(x=>x.v), backgroundColor: deciles.map(x=>riskColor(x.v)), borderRadius:4, maxBarThickness:28 }]
+    },
+    options:{
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>c.parsed.y+'% test default rate'}}},
+      scales:{ y:{ grid:{color:palette.grid}, ticks:{callback:v=>v+'%'} }, x:{ grid:{display:false} } }
+    }
+  });
+
+  new Chart(document.getElementById('modelChart'), {
+    type:'bar',
+    data:{
+      labels: ['AUC-ROC', 'Gini coefficient', 'KS statistic'],
+      datasets:[
+        { label:'Logistic Scorecard (WOE)', data:[0.8584, 0.7169, 0.5651], backgroundColor: palette.gold, borderRadius:5, maxBarThickness:34 },
+        { label:'XGBoost Benchmark', data:[0.8681, 0.7362, 0.5888], backgroundColor: palette.blue, borderRadius:5, maxBarThickness:34 },
+      ]
+    },
+    options:{
+      plugins:{ legend:{ position:'top', labels:{ boxWidth:10, font:{size:11.5} } } },
+      scales:{ y:{ grid:{color:palette.grid}, suggestedMin:0, suggestedMax:1 }, x:{ grid:{display:false} } }
+    }
+  });
+}
+</script>
+</body>
+</html>

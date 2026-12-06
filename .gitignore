@@ -1,0 +1,46 @@
+# Python runtime & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
+
+# Local environment & secret files
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+
+# OS & Office temporary files
+.DS_Store
+Thumbs.db
+~$*.docx
+*.pbix.bak
+
+# Applicant-level datasets & local SQLite database (do not publish raw/row-level records)
+data/raw/*.csv
+data/processed/*.csv
+data/processed/*.db
+powerbi/applicants_fact_table.csv
+
+# Regenerable binary model artifacts (run src/modeling.py locally to recreate)
+reports/*.joblib
+
+# Internal workspace phase-audit logs (retained locally, excluded from public repo history)
+AUDIT.md
+DATA_SAFETY_REPORT.md
+FINAL_ACCEPTANCE_AUDIT.md
+FINAL_IDENTITY_AND_LICENSE_CLEANUP_REPORT.md
+POWERBI_DATA_READINESS.md
+PROJECT_COMPLETION_MATRIX.md
+PROJECT_IDENTITY_AUDIT.md
+PROJECT_IDENTITY_FINAL_REPORT.md
+PROJECT_VERIFICATION_REPORT.md
+PROPOSED_REPOSITORY_STRUCTURE.md
+REPOSITORY_FINAL_PUBLICATION_AUDIT.md
+REPOSITORY_MIGRATION_PLAN.md
+REPOSITORY_PREPARATION_REPORT.md
+FINAL_PRE_PUBLICATION_AUDIT.md
